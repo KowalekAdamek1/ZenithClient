@@ -3,6 +3,7 @@ name: Build Zenith Client
 on:
   push:
     branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -27,11 +28,21 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Build mod
-        run: gradle build --no-daemon --stacktrace
+        run: gradle clean build --no-daemon --stacktrace --info
 
-      - name: Upload JAR
+      - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ZenithClient-2.0-1.21.11
-          path: build/libs/*.jar
+          name: ZenithClient-1.21.11
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
           if-no-files-found: error
+
+      - name: Upload build reports (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: build/reports/
+          if-no-files-found: ignore
